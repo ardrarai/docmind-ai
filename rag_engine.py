@@ -1,15 +1,23 @@
-from google import genai
 import os
+import streamlit as st
+from google import genai
 from dotenv import load_dotenv
+
 load_dotenv()
 
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+
+def get_client():
+    api_key = os.getenv("GEMINI_API_KEY") or st.secrets["GEMINI_API_KEY"]
+    return genai.Client(api_key=api_key)
+
 
 class RAGEngine:
     def __init__(self, vector_store):
         self.vector_store = vector_store
 
     def answer_question(self, query):
+        client = get_client()
+
         results = self.vector_store.search(query)
         chunks = [r[0] for r in results]
 
@@ -30,7 +38,7 @@ Rules:
 - No external knowledge
 - If unsure: say "Not found in document"
 - Provide a clear 2–4 sentence explanation
-- Be informative, not just keywords
+- Be informative
 """
 
         response = client.models.generate_content(

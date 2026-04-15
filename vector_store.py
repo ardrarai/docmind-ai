@@ -1,14 +1,20 @@
-from google import genai
 import numpy as np
 import faiss
 import time
 import os
 import pickle
 import hashlib
+import streamlit as st
+from google import genai
 from dotenv import load_dotenv
+
 load_dotenv()
 
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+
+def get_client():
+    api_key = os.getenv("GEMINI_API_KEY") or st.secrets["GEMINI_API_KEY"]
+    return genai.Client(api_key=api_key)
+
 
 class VectorStore:
     def __init__(self):
@@ -19,13 +25,13 @@ class VectorStore:
         return hashlib.md5("".join(chunks).encode()).hexdigest()
 
     def embed_texts(self, texts):
+        client = get_client()
+
         texts = [t for t in texts if t and len(t.strip()) > 10]
-
         embeddings = []
-        batch_size = 5
 
-        for i in range(0, len(texts), batch_size):
-            batch = texts[i:i+batch_size]
+        for i in range(0, len(texts), 5):
+            batch = texts[i:i+5]
 
             res = client.models.embed_content(
                 model="gemini-embedding-001",

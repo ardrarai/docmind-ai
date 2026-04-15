@@ -28,20 +28,31 @@ class VectorStore:
         client = get_client()
 
         texts = [t for t in texts if t and len(t.strip()) > 10]
+
         embeddings = []
+        batch_size = 20  # 🔥 bigger batch = fewer calls
 
-        for i in range(0, len(texts), 5):
-            batch = texts[i:i+5]
+        for i in range(0, len(texts), batch_size):
+            batch = texts[i:i+batch_size]
 
-            res = client.models.embed_content(
-                model="gemini-embedding-001",
-                contents=batch
-            )
+            for attempt in range(3):
+                try:
+                    res = client.models.embed_content(
+                        model="gemini-embedding-001",
+                        contents=batch
+                    )
 
-            for emb in res.embeddings:
-                embeddings.append(emb.values)
+                    for emb in res.embeddings:
+                        embeddings.append(emb.values)
 
-            time.sleep(1.2)
+                    break
+
+                except Exception:
+                    if attempt == 2:
+                        raise
+                    time.sleep(2)
+
+            time.sleep(1.5)  # 🔥 prevent rate limit
 
         return np.array(embeddings).astype("float32")
 

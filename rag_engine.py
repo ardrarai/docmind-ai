@@ -37,8 +37,7 @@ Question:
 Rules:
 - No external knowledge
 - If unsure: say "Not found in document"
-- Provide a clear 2–4 sentence explanation
-- Be informative
+- Provide a clear explanation
 """
 
         response = client.models.generate_content(
